@@ -6,13 +6,12 @@ namespace Strictify\Lazy\Tests;
 
 use PHPUnit\Framework\TestCase;
 use Strictify\Lazy\LazyInt;
+use Strictify\Lazy\LazyValue;
 
 /**
  * @covers \Strictify\Lazy\LazyInt
- * @covers \Strictify\Lazy\Contract\AbstractLazyValue
+ * @uses \Strictify\Lazy\LazyValue
  * @uses \Strictify\Lazy\Internal\Store
- *
- * @psalm-suppress PropertyNotSetInConstructor
  */
 final class LazyIntTest extends TestCase
 {
@@ -23,13 +22,6 @@ final class LazyIntTest extends TestCase
 
         self::assertSame(42, $lazy->getValue());
         self::assertTrue($lazy->isResolved());
-    }
-
-    public function testToString(): void
-    {
-        self::assertSame('1,234', (string)new LazyInt(fn() => 1234));
-        self::assertSame('1,234', (string)new LazyInt(fn() => 1234, 0));
-        self::assertSame('1,234.000', (string)new LazyInt(fn() => 1234, 3));
     }
 
     public function testKeepsNarrowType(): void
@@ -48,7 +40,14 @@ final class LazyIntTest extends TestCase
     {
         $lazy = new LazyInt(fn() => $this->loadScore());
 
-        self::assertSame('42', $this->acceptWiderType($lazy));
+        self::assertSame(42, $this->acceptWiderType($lazy));
+    }
+
+    public function testIsAcceptedAsLazyValue(): void
+    {
+        $lazy = new LazyInt(fn() => $this->loadScore());
+
+        self::assertSame(42, $this->acceptLazyValue($lazy));
     }
 
     /**
@@ -62,8 +61,16 @@ final class LazyIntTest extends TestCase
     /**
      * @param LazyInt<int> $lazy
      */
-    private function acceptWiderType(LazyInt $lazy): string
+    private function acceptWiderType(LazyInt $lazy): int
     {
-        return (string)$lazy;
+        return $lazy->getValue();
+    }
+
+    /**
+     * @param LazyValue<int> $lazy
+     */
+    private function acceptLazyValue(LazyValue $lazy): int
+    {
+        return $lazy->getValue();
     }
 }

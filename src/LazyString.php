@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Strictify\Lazy;
 
 use Stringable;
-use Strictify\Lazy\Contract\AbstractLazyValue;
 
 /**
  * @template-covariant T of string
  *
- * @extends AbstractLazyValue<T>
+ * @extends LazyValue<T>
  */
-final class LazyString extends AbstractLazyValue implements Stringable
+final class LazyString extends LazyValue implements Stringable
 {
     /**
      * @param callable(): T $resolver

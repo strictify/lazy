@@ -10,8 +10,6 @@ use Strictify\Lazy\ResolvedValue;
 
 /**
  * @covers \Strictify\Lazy\ResolvedValue
- *
- * @psalm-suppress PropertyNotSetInConstructor
  */
 final class ResolvedValueTest extends TestCase
 {
