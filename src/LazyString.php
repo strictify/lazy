@@ -8,12 +8,14 @@ use Stringable;
 use Strictify\Lazy\Contract\AbstractLazyValue;
 
 /**
- * @extends AbstractLazyValue<string>
+ * @template-covariant T of string
+ *
+ * @extends AbstractLazyValue<T>
  */
 final class LazyString extends AbstractLazyValue implements Stringable
 {
     /**
-     * @param callable(): string $resolver
+     * @param callable(): T $resolver
      */
     public function __construct(callable $resolver)
     {

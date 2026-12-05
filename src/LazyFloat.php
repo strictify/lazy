@@ -9,12 +9,14 @@ use Strictify\Lazy\Contract\AbstractLazyValue;
 use function number_format;
 
 /**
- * @extends AbstractLazyValue<float>
+ * @template-covariant T of float
+ *
+ * @extends AbstractLazyValue<T>
  */
 final class LazyFloat extends AbstractLazyValue implements Stringable
 {
     /**
-     * @param callable(): float $resolver
+     * @param callable(): T $resolver
      */
     public function __construct(callable $resolver, private readonly int $decimals = 2)
     {

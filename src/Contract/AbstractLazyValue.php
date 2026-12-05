@@ -9,7 +9,7 @@ use LogicException;
 use Strictify\Lazy\Store\Store;
 
 /**
- * @template T
+ * @template-covariant T
  *
  * @implements LazyValueInterface<T>
  */
@@ -46,6 +46,22 @@ abstract class AbstractLazyValue implements LazyValueInterface
     public function getValue()
     {
         return ($this->store ??= $this->resolve())->fetch();
+    }
+
+    /**
+     * @throws LogicException
+     */
+    final public function __serialize(): array
+    {
+        throw new LogicException('Lazy values cannot be serialized.');
+    }
+
+    /**
+     * @throws LogicException
+     */
+    final public function __unserialize(array $_data): void
+    {
+        throw new LogicException('Lazy values cannot be unserialized.');
     }
 
     /**

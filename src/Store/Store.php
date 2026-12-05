@@ -7,7 +7,7 @@ namespace Strictify\Lazy\Store;
 /**
  * This should not be used outside AbstractLazyValue class.
  *
- * @template T
+ * @template-covariant T
  *
  * @internal
  * @psalm-internal Strictify\Lazy

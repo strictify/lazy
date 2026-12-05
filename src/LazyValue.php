@@ -7,7 +7,7 @@ namespace Strictify\Lazy;
 use Strictify\Lazy\Contract\AbstractLazyValue;
 
 /**
- * @template T
+ * @template-covariant T
  *
  * @extends AbstractLazyValue<T>
  */
