@@ -12,10 +12,7 @@ use WeakReference;
 
 /**
  * @covers \Strictify\Lazy\LazyValue
- * @covers \Strictify\Lazy\Contract\AbstractLazyValue
- * @uses \Strictify\Lazy\Internal\Store
- *
- * @psalm-suppress PropertyNotSetInConstructor
+ * @covers \Strictify\Lazy\Internal\Store
  */
 final class LazyValueTest extends TestCase
 {
@@ -47,6 +44,9 @@ final class LazyValueTest extends TestCase
     public function testInvokableObjectAsResolver(): void
     {
         $invokable = new class {
+            /**
+             * @return int<1, 100>
+             */
             public function __invoke(): int
             {
                 return 42;
@@ -55,6 +55,7 @@ final class LazyValueTest extends TestCase
 
         $lazy = new LazyValue($invokable);
 
+        /** @psalm-check-type-exact $lazy = LazyValue<int<1, 100>> */
         self::assertFalse($lazy->isResolved());
         self::assertSame(42, $lazy->getValue());
         self::assertTrue($lazy->isResolved());

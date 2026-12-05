@@ -71,16 +71,17 @@ use Strictify\Lazy\LazyFloat;
 use Strictify\Lazy\LazyString;
 use Strictify\Lazy\LazyList;
 
-echo new LazyInt(fn() => 1234);          // "1,234"
-echo new LazyInt(fn() => 1234, 2);       // "1,234.00"
-echo new LazyFloat(fn() => 42.731);      // "42.73"
-echo new LazyFloat(fn() => 42.731, 1);   // "42.7"
-echo new LazyString(fn() => 'Hello');    // "Hello"
-
+$int = new LazyInt(fn() => 1234);        // getValue() returns int
+$float = new LazyFloat(fn() => 42.73);   // getValue() returns float
+$string = new LazyString(fn() => 'Hi');  // getValue() returns string
 $list = new LazyList(fn() => [1, 2, 3]); // getValue() returns a list
+
+echo $string; // "Hi"
 ```
 
-`LazyInt`, `LazyFloat` and `LazyString` implement `Stringable`, so they can be used directly in templates and string contexts.
+Typed variants can be used as native type hints, without docblocks: `function render(LazyInt $score)` instead of `@param LazyValue<int> $score`.
+
+`LazyString` implements `Stringable`, so it can be used directly in templates and string contexts.
 
 Typed variants keep narrower types returned by the resolver:
 
@@ -98,7 +99,7 @@ $score = new LazyInt(fn() => loadScore()); // LazyInt<int<1, 100>>
 $score->getValue();                        // int<1, 100>
 ```
 
-To create your own lazy type, extend `Strictify\Lazy\Contract\AbstractLazyValue` or implement `Strictify\Lazy\Contract\LazyValueInterface`.
+To create your own lazy type, extend `Strictify\Lazy\LazyValue` or implement `Strictify\Lazy\Contract\LazyValueInterface`.
 
 #### Already known values
 

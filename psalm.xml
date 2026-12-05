@@ -25,5 +25,10 @@
         <directory name="tests"/>
       </errorLevel>
     </UnusedClass>
+    <PropertyNotSetInConstructor>
+      <errorLevel type="suppress">
+        <directory name="tests"/>
+      </errorLevel>
+    </PropertyNotSetInConstructor>
   </issueHandlers>
 </psalm>

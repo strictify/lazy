@@ -9,10 +9,8 @@ use Strictify\Lazy\LazyList;
 
 /**
  * @covers \Strictify\Lazy\LazyList
- * @covers \Strictify\Lazy\Contract\AbstractLazyValue
+ * @uses \Strictify\Lazy\LazyValue
  * @uses \Strictify\Lazy\Internal\Store
- *
- * @psalm-suppress PropertyNotSetInConstructor
  */
 final class LazyListTest extends TestCase
 {

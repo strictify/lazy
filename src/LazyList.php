@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Strictify\Lazy;
 
-use Strictify\Lazy\Contract\AbstractLazyValue;
-
 /**
  * @template-covariant T
  *
- * @extends AbstractLazyValue<list<T>>
+ * @extends LazyValue<list<T>>
  */
-final class LazyList extends AbstractLazyValue
+final class LazyList extends LazyValue
 {
     /**
      * @param callable(): list<T> $resolver
