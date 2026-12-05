@@ -11,7 +11,7 @@ use Strictify\Lazy\Contract\AbstractLazyValue;
  *
  * @extends AbstractLazyValue<list<T>>
  */
-class LazyList extends AbstractLazyValue
+final class LazyList extends AbstractLazyValue
 {
     /**
      * @param callable(): list<T> $resolver

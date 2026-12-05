@@ -10,7 +10,7 @@ use Strictify\Lazy\Contract\AbstractLazyValue;
 /**
  * @extends AbstractLazyValue<string>
  */
-class LazyString extends AbstractLazyValue implements Stringable
+final class LazyString extends AbstractLazyValue implements Stringable
 {
     /**
      * @param callable(): string $resolver
@@ -20,6 +20,7 @@ class LazyString extends AbstractLazyValue implements Stringable
         parent::__construct($resolver);
     }
 
+    #[\Override]
     public function __toString(): string
     {
         return $this->getValue();

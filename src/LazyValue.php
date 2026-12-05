@@ -11,6 +11,6 @@ use Strictify\Lazy\Contract\AbstractLazyValue;
  *
  * @extends AbstractLazyValue<T>
  */
-class LazyValue extends AbstractLazyValue
+final class LazyValue extends AbstractLazyValue
 {
 }

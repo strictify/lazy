@@ -5,22 +5,21 @@ declare(strict_types=1);
 namespace Strictify\Lazy\Store;
 
 /**
- * This should not be used outside LazyValue class.
+ * This should not be used outside AbstractLazyValue class.
  *
- * @template  T
+ * @template T
  *
  * @internal
  * @psalm-internal Strictify\Lazy
  */
-class Store
+final class Store
 {
     /**
      * @param T $value
      */
     public function __construct(
-        private $value,
-    )
-    {
+        private readonly mixed $value,
+    ) {
     }
 
     /**

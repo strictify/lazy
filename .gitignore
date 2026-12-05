@@ -1,12 +1,5 @@
 /vendor
-/lsp
 /.phpunit.cache
-/var
 phpunit.xml
 /.idea
-coverage
-/tests/Fixtures/var
 composer.lock
-/.php_cs.cache
-.phpunit.result.cache
-tests/_run
