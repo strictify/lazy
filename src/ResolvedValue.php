@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Strictify\Lazy;
 
+use LogicException;
 use Strictify\Lazy\Contract\LazyValueInterface;
 
 /**
- * @template T
+ * @template-covariant T
  *
  * @implements LazyValueInterface<T>
  */
@@ -30,5 +31,21 @@ final class ResolvedValue implements LazyValueInterface
     public function isResolved(): bool
     {
         return true;
+    }
+
+    /**
+     * @throws LogicException
+     */
+    public function __serialize(): array
+    {
+        throw new LogicException('Lazy values cannot be serialized.');
+    }
+
+    /**
+     * @throws LogicException
+     */
+    public function __unserialize(array $_data): void
+    {
+        throw new LogicException('Lazy values cannot be unserialized.');
     }
 }
