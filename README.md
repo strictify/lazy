@@ -5,7 +5,7 @@
 Wrap an expensive computation in a lazy value: it runs only when the value is first needed, and only once.
 
 #### Requirements
-PHP ^8.1
+PHP ^8.2
 
 #### Installation
 
@@ -100,6 +100,6 @@ Full static analysis; psalm will always know the correct type.
 
 #### Upgrading
 
-- PHP 8.1 is now the minimum version.
+- PHP 8.2 is now the minimum version.
 - All concrete classes are `final`. To create your own lazy type, extend `Strictify\Lazy\Contract\AbstractLazyValue` or implement `Strictify\Lazy\Contract\LazyValueInterface`.
 - `LazyInt` now defaults to 0 decimals: `"1,234"` instead of `"1,234.00"`. Pass `2` as the second argument to keep the old output.
