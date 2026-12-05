@@ -1,5 +1,6 @@
 {
     "name": "strictify/lazy",
+    "description": "Lazy evaluation of values with full static analysis support",
     "type": "library",
     "license": "MIT",
     "authors": [
@@ -9,12 +10,12 @@
         }
     ],
     "require": {
-        "php": "^8.0"
+        "php": "^8.2"
     },
     "require-dev": {
         "roave/security-advisories": "dev-latest",
-        "vimeo/psalm": "^5",
-        "phpunit/phpunit": "^9.5"
+        "vimeo/psalm": "^6.21",
+        "phpunit/phpunit": "^9.6"
     },
     "autoload": {
         "psr-4": {
@@ -23,8 +24,7 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Strictify\\Lazy\\Tests\\": "tests/unit",
-            "Strictify\\Lazy\\Tests\\Fixture\\": "tests/fixtures"
+            "Strictify\\Lazy\\Tests\\": "tests/unit"
         }
     }
 }

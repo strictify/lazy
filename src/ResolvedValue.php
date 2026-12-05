@@ -11,20 +11,22 @@ use Strictify\Lazy\Contract\LazyValueInterface;
  *
  * @implements LazyValueInterface<T>
  */
-class ResolvedValue implements LazyValueInterface
+final class ResolvedValue implements LazyValueInterface
 {
     /**
      * @param T $value
      */
-    public function __construct(private $value)
+    public function __construct(private readonly mixed $value)
     {
     }
 
+    #[\Override]
     public function getValue()
     {
         return $this->value;
     }
 
+    #[\Override]
     public function isResolved(): bool
     {
         return true;
