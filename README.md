@@ -66,11 +66,13 @@ Lazy values cannot be serialized; serialize the result of `getValue()` instead.
 #### Typed variants
 
 ```php
+use Strictify\Lazy\LazyBool;
 use Strictify\Lazy\LazyInt;
 use Strictify\Lazy\LazyFloat;
 use Strictify\Lazy\LazyString;
 use Strictify\Lazy\LazyList;
 
+$bool = new LazyBool(fn() => true);      // getValue() returns bool
 $int = new LazyInt(fn() => 1234);        // getValue() returns int
 $float = new LazyFloat(fn() => 42.73);   // getValue() returns float
 $string = new LazyString(fn() => 'Hi');  // getValue() returns string
@@ -100,6 +102,43 @@ $score->getValue();                        // int<1, 100>
 ```
 
 To create your own lazy type, extend `Strictify\Lazy\LazyValue` or implement `Strictify\Lazy\Contract\LazyValueInterface`.
+
+#### Lazy values in DTOs
+
+A DTO can hold lazy values, and one lazy value can depend on another:
+
+```php
+use Strictify\Lazy\LazyInt;
+use Strictify\Lazy\LazyList;
+
+final readonly class UserProfile
+{
+    /**
+     * @param LazyList<Order> $orders
+     */
+    public function __construct(
+        public string $name,
+        public LazyList $orders,
+        public LazyInt $orderCount,
+    ) {
+    }
+}
+
+$orders = new LazyList(fn() => $repository->findOrders($userId)); // LazyList<Order>
+
+$profile = new UserProfile(
+    name: 'John',
+    orders: $orders,
+    orderCount: new LazyInt(fn() => count($orders->getValue())),
+);
+
+// no query yet
+
+$profile->orderCount->getValue(); // runs the query once, returns the count
+$profile->orders->getValue();     // already loaded, no second query
+```
+
+Building the DTO is cheap: nothing runs until a value is read. If only `name` is used, orders are never loaded.
 
 #### Already known values
 
