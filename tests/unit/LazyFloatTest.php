@@ -10,7 +10,7 @@ use Strictify\Lazy\LazyFloat;
 /**
  * @covers \Strictify\Lazy\LazyFloat
  * @covers \Strictify\Lazy\Contract\AbstractLazyValue
- * @uses \Strictify\Lazy\Store\Store
+ * @uses \Strictify\Lazy\Internal\Store
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */

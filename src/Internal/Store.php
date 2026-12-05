@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Strictify\Lazy\Store;
+namespace Strictify\Lazy\Internal;
 
 /**
  * This should not be used outside AbstractLazyValue class.

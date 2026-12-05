@@ -6,7 +6,7 @@ namespace Strictify\Lazy\Contract;
 
 use Closure;
 use LogicException;
-use Strictify\Lazy\Store\Store;
+use Strictify\Lazy\Internal\Store;
 
 /**
  * @template-covariant T
