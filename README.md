@@ -5,8 +5,12 @@
 
 Wrap an expensive computation in a lazy value: it runs only when the value is first needed, and only once.
 
+Use it when you prepare values that may never be used, like query results passed to a template or counts in a DTO. The code that creates the value doesn't need to know whether it will be read; only the reader decides, and Psalm still knows the exact type.
+
+**Why not native lazy objects?** PHP 8.4 lazy objects (`ReflectionClass::newLazyGhost()`) make an object lazy without changing its type, which is great for frameworks. This library makes laziness explicit and typed (`LazyList<Order>`, `LazyInt`), and works for any value, including integers, strings and lists, not just objects.
+
 #### Requirements
-PHP ^8.2
+PHP ^8.4
 
 #### Installation
 
@@ -19,28 +23,22 @@ composer require strictify/lazy
 ```php
 use Strictify\Lazy\LazyValue;
 
-function someSlowFunction(): int
+function countActiveUsers(): int
 {
-    sleep(5);
+    sleep(5); // simulates a slow query
 
     return 42;
 }
 
-// assigning the value does nothing
-$lazy = new LazyValue(fn() => someSlowFunction());
+$lazy = new LazyValue(fn() => countActiveUsers()); // not called yet
 
 $lazy->isResolved(); // false
-
-// waits 5 seconds, returns 42
-$lazy->getValue();
-
-// immediately returns 42
-$lazy->getValue();
-
+$lazy->getValue();   // waits 5 seconds, returns 42
+$lazy->getValue();   // returns 42 immediately
 $lazy->isResolved(); // true
 ```
 
-The resolver can be any callable: a closure, an arrow function, an invokable object or `[$object, 'method']`.
+The resolver can be any callable: a closure, an arrow function, a first-class callable like `$object->method(...)`, an invokable object or `[$object, 'method']`.
 
 ```php
 final class LoadUsers
@@ -85,6 +83,17 @@ Typed variants can be used as native type hints, without docblocks: `function re
 
 `LazyString` implements `Stringable`, so it can be used directly in templates and string contexts.
 
+`LazyList` implements `IteratorAggregate` and `Countable`, so it can be iterated and counted directly. Iterating or counting resolves the list, just like `getValue()`:
+
+```php
+$orders = new LazyList(fn() => $repository->findOrders($userId));
+
+count($orders); // runs the query, returns the count
+foreach ($orders as $order) {
+    // no second query
+}
+```
+
 Typed variants keep narrower types returned by the resolver:
 
 ```php
@@ -92,7 +101,7 @@ Typed variants keep narrower types returned by the resolver:
 function loadTitle(): string {}
 
 $title = new LazyString(fn() => loadTitle()); // LazyString<non-empty-string>
-$title->getValue();                            // non-empty-string
+$title->getValue();                           // non-empty-string
 
 /** @return int<1, 100> */
 function loadScore(): int {}
@@ -129,7 +138,7 @@ $orders = new LazyList(fn() => $repository->findOrders($userId)); // LazyList<Or
 $profile = new UserProfile(
     name: 'John',
     orders: $orders,
-    orderCount: new LazyInt(fn() => count($orders->getValue())),
+    orderCount: new LazyInt($orders->count(...)),
 );
 
 // no query yet
@@ -139,6 +148,36 @@ $profile->orders->getValue();     // already loaded, no second query
 ```
 
 Building the DTO is cheap: nothing runs until a value is read. If only `name` is used, orders are never loaded.
+
+#### Lazy values in templates
+
+A controller can pass lazy values to a template without knowing whether the template will use them. With Twig's `{% cache %}` tag (from `twig/cache-extra`), a cached fragment is not rendered again, so the lazy value inside it is never resolved and the query never runs.
+
+```php
+use Strictify\Lazy\LazyList;
+
+public function index(ProductRepository $repository): Response
+{
+    return $this->render('products/index.html.twig', [
+        // no query yet
+        'products' => new LazyList($repository->findFeatured(...)),
+    ]);
+}
+```
+
+```twig
+{% cache 'featured_products' ttl(3600) %}
+    <h2>Featured ({{ products|length }})</h2>
+    {% for product in products %}
+        {{ product.name }}
+    {% endfor %}
+{% endcache %}
+```
+
+- Cache miss: the query runs once, and `|length` and the loop share the result.
+- Cache hit: Twig skips the fragment, so the query never runs.
+
+The controller stays the same either way. Only the template decides what is needed.
 
 #### Already known values
 
@@ -152,10 +191,10 @@ use Strictify\Lazy\Contract\LazyValueInterface;
 /** @param LazyValueInterface<int> $value */
 function render(LazyValueInterface $value): void {}
 
-render(new LazyValue(fn() => someSlowFunction()));
+render(new LazyValue(countActiveUsers(...)));
 render(new ResolvedValue(42));
 ```
 
 #### Static analysis
 
-Full static analysis: psalm knows the type returned by `getValue()`, including narrower types like `int<1, 100>` or `non-empty-string`.
+Full static analysis: Psalm knows the type returned by `getValue()`, including narrower types like `int<1, 100>` or `non-empty-string`.

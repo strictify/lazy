@@ -42,6 +42,52 @@ final class LazyListTest extends TestCase
         self::assertSame(2, $this->acceptWiderType($lazy));
     }
 
+    public function testIterationResolves(): void
+    {
+        $lazy = new LazyList(fn() => $this->loadScores());
+
+        $values = [];
+        foreach ($lazy as $key => $value) {
+            /** @psalm-check-type-exact $value = int<1, 100> */
+            $values[$key] = $value;
+        }
+
+        self::assertTrue($lazy->isResolved());
+        self::assertSame([42, 73], $values);
+    }
+
+    public function testCountResolves(): void
+    {
+        $lazy = new LazyList(fn() => $this->loadScores());
+
+        self::assertSame(2, $lazy->count());
+        self::assertSame(2, count($lazy));
+        self::assertTrue($lazy->isResolved());
+    }
+
+    public function testResolverRunsOnceAcrossIterationAndCount(): void
+    {
+        $calls = 0;
+        $lazy = new LazyList(function () use (&$calls): array {
+            ++$calls;
+
+            return [42, 73];
+        });
+
+        self::assertSame(2, count($lazy));
+        self::assertSame([42, 73], iterator_to_array($lazy));
+        self::assertSame([42, 73], iterator_to_array($lazy));
+        self::assertSame(1, $calls);
+    }
+
+    public function testEmptyList(): void
+    {
+        $lazy = new LazyList(fn() => []);
+
+        self::assertSame(0, count($lazy));
+        self::assertSame([], iterator_to_array($lazy));
+    }
+
     /**
      * @return list<int<1, 100>>
      */
