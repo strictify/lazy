@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Strictify\Lazy;
 
 /**
- * @template-covariant T of float
+ * @template-covariant T of float = float
  *
  * @extends LazyValue<T>
  */

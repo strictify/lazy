@@ -7,7 +7,7 @@ namespace Strictify\Lazy;
 use Stringable;
 
 /**
- * @template-covariant T of string
+ * @template-covariant T of string = string
  *
  * @extends LazyValue<T>
  */

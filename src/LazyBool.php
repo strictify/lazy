@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Strictify\Lazy;
 
 /**
- * @template-covariant T of bool
+ * @template-covariant T of bool = bool
  *
  * @extends LazyValue<T>
  */
